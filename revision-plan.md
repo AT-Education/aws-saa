@@ -34,7 +34,7 @@
 |---|---|---|
 | **1. Timed Mock Exam** | 110–125 min | Run 65 questions under strict exam conditions. **2-Pass Rule:** never spend > 2 minutes on Pass 1; pick your best instinct, flag, and move on. Target finishing in ~115 mins. |
 | **2. Triage Autopsy** | 90 min | Filter Udemy results directly to **Incorrect** and **Flagged/Guessed** questions only. Skip confident-correct questions. Tag every miss using the 5 diagnostic tags below. |
-| **3. Micro-Patch & Log** | 25 min | Log 1-line exam reflexes into your Error Log and patch the top 1–2 recurring knowledge gaps in slides/docs. |
+| **3. Micro-Patch & Log** | 25 min | Append 1-line reflex rows to `exam-reflex-playbook.md` (**bold** any repeat miss) and patch the top 1–2 recurring knowledge gaps in slides/docs. |
 
 ### Diagnostic Mistake Tags (For Error Log)
 Format each Error Log line as: `Domain | Layer | Tag | 1-Line Exam Reflex`
@@ -73,8 +73,8 @@ Format each Error Log line as: `Domain | Layer | Tag | 1-Line Exam Reflex`
 - [ ] **Day 5 (Dec 20) — Mock #1 (Neal Davis #1)** + Autopsy + Error Log Setup | Score: `___%`
 - [ ] **Day 6 (Dec 21) — Mock #2 (Neal Davis #2)** + Autopsy + Micro-Patch | Score: `___%`
 - [ ] **Day 7 (Dec 22) — Mock #3 (Neal Davis #3)** + Autopsy + **Milestone 1:** spend 30 mins aggregating top 5 mistake patterns from Mocks #1–3 | Score: `___%`
-- [ ] **Day 8 (Dec 23) — Mock #4 (Neal Davis #4)** *(5-min Error Log review before start)* + Autopsy | Score: `___%`
-- [ ] **Day 9 (Dec 24) — Mock #5 (Neal Davis #5)** *(5-min Error Log review before start)* + Autopsy | Score: `___%`
+- [ ] **Day 8 (Dec 23) — Mock #4 (Neal Davis #4)** *(5-min `exam-reflex-playbook.md` cover-test before start)* + Autopsy | Score: `___%`
+- [ ] **Day 9 (Dec 24) — Mock #5 (Neal Davis #5)** *(5-min `exam-reflex-playbook.md` cover-test before start)* + Autopsy | Score: `___%`
 - [ ] **Day 10 (Dec 25) — Mock #6 (Neal Davis #6)** + Autopsy + **Milestone 2:** audit domain-by-domain % across Mocks #1–6 to identify lowest-scoring domain/layer | Score: `___%`
 
 ---
