@@ -14,11 +14,11 @@
 | *"Cannot be overridden by admins or root"* / *"Org-wide guardrail"* | **AWS Organizations SCP (`Deny`)** | IAM policies don't restrict root; SCPs apply to member accounts (not management account) |
 | *"Let devs create IAM roles without privilege escalation"* | **IAM Permission Boundaries** | Permission boundaries cap max permissions; they don't grant permissions alone |
 | *"Centralized human SSO across multiple AWS accounts"* | **IAM Identity Center** | Creating IAM users per account fails ops-overhead & centralization constraints |
-| *"Third-party SaaS cross-account access securely"* | **IAM Role Trust Policy + `sts:ExternalId`** | Prevents the confused-deputy problem; never share IAM access keys |
+| ***"Third-party SaaS cross-account access securely"*** | **IAM Role Trust Policy + `sts:ExternalId`** | Prevents confused-deputy (`Wrong Failure Scope` if using IAM Identity Center, which is human SSO; never share access keys) |
 | *"Mobile/web users need temporary AWS credentials"* | **Amazon Cognito (User Pool + Identity Pool)** | IAM users don't scale to thousands/millions of external end-users |
 | *"Auto-rotate RDS/Redshift credentials, no hardcoded secrets"* | **AWS Secrets Manager** | SSM Parameter Store `SecureString` is cheaper but lacks built-in RDS auto-rotation |
 | *"Cross-account encrypted S3/EBS or custom key rotation/audit"* | **Customer-Managed KMS Key (CMK) + Key Policy** | AWS-managed keys (`aws/s3`) cannot be shared cross-account or have custom policies |
-| *"Reduce KMS API costs on high-throughput S3 bucket"* | **S3 Bucket Keys** | Cuts `GenerateDataKey` / `Decrypt` KMS calls significantly without changing encryption |
+| ***"Reduce KMS API costs on high-throughput S3 bucket"*** | **S3 Bucket Keys** | Cuts `GenerateDataKey`/`Decrypt` calls (`Feasible but Suboptimal`/wrong feature if picking S3 Transfer Acceleration, which speeds uploads) |
 | *"WORM compliance; even root cannot delete for X years"* | **S3 Object Lock (Compliance Mode)** | Governance Mode can be bypassed with `s3:BypassGovernanceRetention` |
 
 ---
@@ -38,7 +38,7 @@
 | *"Connect VPCs with overlapping CIDRs securely"* | **AWS PrivateLink** | VPC Peering and Transit Gateway fail on overlapping CIDR blocks |
 | *"Hub-and-spoke routing across 10+ VPCs + on-prem"* | **AWS Transit Gateway** | VPC Peering is non-transitive and becomes an unmanageable $N(N-1)/2$ mesh |
 | *"Outbound HTTPS from private subnet fails after NACL edit"* | **Allow inbound ephemeral `TCP 1024–65535` on NACL** | NACLs are stateless (Security Group statefulness does not bypass NACL return rules) |
-| *"Global non-HTTP TCP/UDP low latency + static Anycast IPs"* | **AWS Global Accelerator** | CloudFront caches HTTP/HTTPS; Global Accelerator routes L4 traffic over AWS backbone |
+| ***"Global non-HTTP TCP/UDP low latency + static Anycast IPs"*** | **AWS Global Accelerator** | CloudFront uses dynamic edge IPs (not 2 static IPs); Route 53 failover is active-passive + DNS-cached, not lowest latency or fast failover (`Hard Constraint Violation`) |
 
 ---
 
@@ -51,7 +51,8 @@
 | *"Multi-step workflow, branching, retries, >15 min"* | **AWS Step Functions** | Chaining Lambdas synchronously creates tight coupling and timeout traps |
 | *"Serverless/Lambda bursts exhausting RDS connections"* | **Amazon RDS Proxy** | Adding Read Replicas or larger RDS instances doesn't stop connection-storm exhaustion |
 | *"Automatic AZ failover for RDS (minimal downtime)"* | **RDS Multi-AZ** | Read Replicas replicate asynchronously and do **not** provide automatic HA failover |
-| *"Sub-minute cross-region DB RPO + <1 min failover"* | **Aurora Global Database** | Standard RDS cross-region Read Replica promotion takes minutes and is manual |
+| *"Multi-AZ Aurora + high reads / write latency"* | **Route reads to existing Aurora Replica (reader endpoint)** | Creating another replica is `Over-Engineered`; unlike standard RDS Multi-AZ passive standby, an Aurora Multi-AZ replica is already active and readable |
+| ***"Sub-minute cross-region DB RPO / local cross-Region reads"*** | **Aurora Global Database (+ local reader endpoint)** | Standard RDS cross-Region Read Replica has higher lag, manual promotion, and requires RDS (not MySQL on EC2) (`Hard Constraint Violation`); local reader endpoint ≠ VPC PrivateLink |
 | *"Lowest-cost DR; hours of RTO/RPO acceptable"* | **Backup & Restore** (`AWS Backup` cross-region) | Multi-Region Active-Active or Warm Standby violates cost constraints |
 | *"Minutes RTO; core DB live in DR region, compute off"* | **Pilot Light** | Warm Standby keeps scaled-down compute running; Backup & Restore is too slow |
 | *"Eliminate Lambda cold starts on latency-sensitive API"* | **Lambda Provisioned Concurrency** | Increasing memory speeds execution but doesn't eliminate cold-start init |
@@ -94,3 +95,6 @@
 | Mock # | Exam Signal (From Question) | Immediate Choice | Trap You Fell For |
 |---|---|---|---|
 | `M#` | | | |
+| `ND #1 Q3` | *"Only 2 IP addresses to whitelist + lowest latency + fast regional failover"* | **AWS Global Accelerator (multi-Region NLB)** | Route 53 failover lacks 2 static IPs, isn't latency-based, and has DNS-caching delay (`Hard Constraint Violation`); CloudFront lacks 2 static IPs |
+| `ND #1 Q1` | *"MySQL on EC2 + poor read latency in Europe"* | **Aurora Global Database (MySQL-compatible) + local reader endpoint** | RDS Read Replica assumes DB is already on RDS (`Hard Constraint Violation`); confused local reader endpoint with VPC private endpoint |
+| `ND #3 Q5` | *"Multi-AZ Aurora + high reads causing write latency"* | **Update app to read from existing Aurora Replica** | Treated Aurora Multi-AZ like passive RDS Multi-AZ standby and created an unnecessary extra read replica (`Over-Engineered`) |
